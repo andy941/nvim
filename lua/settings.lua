@@ -51,9 +51,22 @@ vim.opt.wrap = false
 vim.opt.winborder = "rounded"
 
 -- diff enhancements
-vim.opt.fillchars:append({ diff = " " })
+-- Filler lines (where the other side has extra lines) are drawn as diagonal hatching, like
+-- VSCode, in a dim colour taken from the colorscheme (DiffFiller -> NonText).
+-- vim.opt.fillchars:append({ diff = "╱" })
+vim.opt.fillchars:append({ diff = "╱" })
+local function link_diff_filler()
+	vim.api.nvim_set_hl(0, "DiffFiller", { link = "NonText" })
+end
+link_diff_filler()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = link_diff_filler })
+-- histogram reads better than the default myers on code; word-level inline highlighting
+-- (replaces the default inline:char). Applies to vimdiff, diffview and Octo alike.
+vim.opt.diffopt:append("algorithm:histogram")
+vim.opt.diffopt:remove("inline:char")
+vim.opt.diffopt:append("inline:word")
 
--- Diff filler lines blend into the window background (colorscheme agnostic).
+-- Diff filler lines get the hatching on the window background (colorscheme agnostic).
 -- Done per diff window instead of redefining DiffDelete globally, because plugins like
 -- diffview read DiffDelete's colours for their own deletion highlights. Windows that already
 -- remap DiffDelete (diffview) are left alone.
@@ -65,7 +78,7 @@ local function blank_diff_filler(win)
 	if winhl:find("DiffDelete:", 1, true) then
 		return
 	end
-	vim.wo[win].winhighlight = (winhl == "" and "" or winhl .. ",") .. "DiffDelete:Normal"
+	vim.wo[win].winhighlight = (winhl == "" and "" or winhl .. ",") .. "DiffDelete:DiffFiller"
 end
 -- OptionSet doesn't fire for 'diff', but DiffUpdated fires after :diffthis (also inside
 -- nvim_buf_call, as Octo does it).

@@ -25,11 +25,14 @@ return {
 				use_signstatus = false, -- show "modified" marks on the status column
 			},
 			reviews = {
-				auto_show_threads = false, -- automatically show comment threads on cursor move
+				auto_show_threads = false, -- replaced by the delayed float in lua/octo_threads.lua
 			},
 
 			suppress_missing_scope = { projects_v2 = true },
 		})
+
+		-- threads in a float after the cursor rests for 400 ms (keeps diff colours and folds)
+		require("octo_threads").setup(400)
 
 		-- `gh pr checkout` runs async and Octo only reports on completion; announce the start.
 		local octo_utils = require("octo.utils")
@@ -64,9 +67,9 @@ return {
 		local constants = require("octo.constants")
 		local function apply_review_hl()
 			for _, ns in ipairs({ constants.OCTO_REVIEW_LEFT_HIGHLIGHT_NS, constants.OCTO_REVIEW_RIGHT_HIGHLIGHT_NS }) do
-				-- blank filler lines: the winhighlight mapping from settings.lua is ignored on
+				-- hatched filler lines: the winhighlight mapping from settings.lua is ignored on
 				-- windows that have a highlight namespace, so override DiffDelete in the namespace
-				vim.api.nvim_set_hl(ns, "DiffDelete", { link = "Normal" })
+				vim.api.nvim_set_hl(ns, "DiffDelete", { link = "DiffFiller" })
 				for _, name in ipairs({ "DiffChange", "DiffText" }) do
 					local hl = vim.api.nvim_get_hl(0, { name = name, link = false })
 					vim.api.nvim_set_hl(ns, name, hl)
