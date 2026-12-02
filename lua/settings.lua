@@ -90,7 +90,11 @@ vim.api.nvim_create_autocmd("DiffUpdated", {
 	end,
 })
 
-vim.opt.foldenable = false
+-- Folding on, but everything open by default (so treesitter folds don't close code), while
+-- plugins that create closed folds (e.g. Octo's resolved threads) still show them closed.
+vim.opt.foldenable = true
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
 vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
 vim.wo[0][0].foldmethod = "expr"
 

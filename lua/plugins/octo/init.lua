@@ -35,5 +35,6 @@ return {
 		require("plugins.octo.threads").setup(400)
 		require("plugins.octo.review").setup()
 		require("plugins.octo.highlights").setup()
+		require("plugins.octo.since_review").setup()
 	end,
 }
