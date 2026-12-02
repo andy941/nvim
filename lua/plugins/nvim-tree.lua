@@ -57,10 +57,6 @@ return {
 				update_cwd = true,
 				ignore_list = { ".git/" },
 			},
-			system_open = {
-				cmd = nil,
-				args = {},
-			},
 			diagnostics = {
 				enable = false,
 				show_on_dirs = false,
